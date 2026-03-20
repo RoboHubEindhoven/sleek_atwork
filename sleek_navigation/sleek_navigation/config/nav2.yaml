@@ -1,0 +1,362 @@
+bt_navigator:
+  ros__parameters:
+    use_sim_time: False
+    global_frame: map
+    robot_base_frame: base_link
+    odom_topic: /odom
+    bt_loop_duration: 10
+    default_server_timeout: 20
+    # 'default_nav_through_poses_bt_xml' and 'default_nav_to_pose_bt_xml' are use defaults:
+    # nav2_bt_navigator/navigate_to_pose_w_replanning_and_recovery.xml
+    # nav2_bt_navigator/navigate_through_poses_w_replanning_and_recovery.xml
+    # They can be set here or via a RewrittenYaml remap from a parent launch file to Nav2.
+    plugin_lib_names:
+    - nav2_compute_path_to_pose_action_bt_node
+    - nav2_compute_path_through_poses_action_bt_node
+    - nav2_smooth_path_action_bt_node
+    - nav2_follow_path_action_bt_node
+    - nav2_spin_action_bt_node
+    - nav2_wait_action_bt_node
+    - nav2_assisted_teleop_action_bt_node
+    - nav2_back_up_action_bt_node
+    - nav2_drive_on_heading_bt_node
+    - nav2_clear_costmap_service_bt_node
+    - nav2_is_stuck_condition_bt_node
+    - nav2_goal_reached_condition_bt_node
+    - nav2_goal_updated_condition_bt_node
+    - nav2_globally_updated_goal_condition_bt_node
+    - nav2_is_path_valid_condition_bt_node
+    - nav2_initial_pose_received_condition_bt_node
+    - nav2_reinitialize_global_localization_service_bt_node
+    - nav2_rate_controller_bt_node
+    - nav2_distance_controller_bt_node
+    - nav2_speed_controller_bt_node
+    - nav2_truncate_path_action_bt_node
+    - nav2_truncate_path_local_action_bt_node
+    - nav2_goal_updater_node_bt_node
+    - nav2_recovery_node_bt_node
+    - nav2_pipeline_sequence_bt_node
+    - nav2_round_robin_node_bt_node
+    - nav2_transform_available_condition_bt_node
+    - nav2_time_expired_condition_bt_node
+    - nav2_path_expiring_timer_condition
+    - nav2_distance_traveled_condition_bt_node
+    - nav2_single_trigger_bt_node
+    - nav2_goal_updated_controller_bt_node
+    - nav2_is_battery_low_condition_bt_node
+    - nav2_navigate_through_poses_action_bt_node
+    - nav2_navigate_to_pose_action_bt_node
+    - nav2_remove_passed_goals_action_bt_node
+    - nav2_planner_selector_bt_node
+    - nav2_controller_selector_bt_node
+    - nav2_goal_checker_selector_bt_node
+    - nav2_controller_cancel_bt_node
+    - nav2_path_longer_on_approach_bt_node
+    - nav2_wait_cancel_bt_node
+    - nav2_spin_cancel_bt_node
+    - nav2_back_up_cancel_bt_node
+    - nav2_assisted_teleop_cancel_bt_node
+    - nav2_drive_on_heading_cancel_bt_node
+
+bt_navigator_navigate_through_poses_rclcpp_node:
+  ros__parameters:
+    use_sim_time: False
+
+bt_navigator_navigate_to_pose_rclcpp_node:
+  ros__parameters:
+    use_sim_time: False
+
+controller_server:
+  ros__parameters:
+    use_sim_time: False
+    controller_frequency: 20.0
+    use_smoother: true   # Enable the smoother
+    goal_checker_plugins: ["my_goal_checker"] 
+    my_goal_checker:
+      plugin: "nav2_controller::SimpleGoalChecker"
+      xy_goal_tolerance: 0.02 #was .02
+      yaw_goal_tolerance: 0.01 #was 0.03
+      stateful: True
+    smoother_server: "mppi_smoother"
+    FollowPath:
+      plugin: "nav2_mppi_controller::MPPIController"
+      time_steps: 56 #igher meaaaans more computational load but sees further ahead
+      model_dt: 0.05 #how far apart each prediction step is
+      batch_size: 2000 #more means more trajectories is can choose from (better path)
+
+      #forward
+      vx_std: 0.15
+      vx_max: 0.2 #was .5
+      vx_min: -0.2 #backward #was.5
+      ax_max: 0.15
+
+      #sideways
+      vy_std: 0.15
+      vy_max: 0.07
+      vy_min: -0.07 #backward #can be set to 0 if you dont want reverse motion
+      ay_max: 0.08
+
+      #rotation
+      wz_std: 0.2 #was .3
+      wz_max: 0.5 #was 1.0
+      az_max: 0.2 #was 1.0
+
+      iteration_count: 1
+      prune_distance: 1.5
+      transform_tolerance: 0.2
+      temperature: 0.3
+      gamma: 0.015 #if the course is simple, setting it up to .03 could make a better trajectory
+      motion_model: "Omni"
+      visualize: false #set back to false since this is a lot of computing, just for fixing holonomic movement
+      TrajectoryVisualizer:
+        trajectory_step: 5
+        time_step: 3
+      critics: ["ConstraintCritic", "CostCritic", "GoalCritic", "GoalAngleCritic", "PathAlignCritic", "PathFollowCritic"] # , "PathAlignCritic", "PathFollowCritic", "PathAngleCritic", "PreferForwardCritic" 
+      ConstraintCritic:
+        enabled: true
+        cost_power: 3
+        cost_weight: 5.0
+      GoalCritic: #how strict is is of reaching the goal
+        enabled: true
+        cost_power: 2
+        cost_weight: 100.0
+        threshold_to_consider: 1.4
+      GoalAngleCritic:
+        enabled: true
+        cost_power: 2
+        cost_weight: 100.0
+        threshold_to_consider: 0.5
+      # PreferForwardCritic: #how strongly it wants to move forward when its at the end
+      #   enabled: false
+      #   cost_power: 1
+      #   cost_weight: 5.0
+      #   threshold_to_consider: 0.5
+      ObstaclesCritic:
+        enabled: true
+        cost_power: 1
+        repulsion_weight: 15.0
+        critical_weight: 30.0
+        consider_footprint: true
+        collision_cost: 5000000.0
+        collision_margin_distance: 0.15
+        near_goal_distance: 0.1
+      CostCritic: #basicly the bubble around objects that is no-go
+        enabled: true
+        cost_power: 1
+        cost_weight: 40.0
+        critical_cost: 300.0 #when is no-go
+        consider_footprint: true #true means actual footprint and not a single point (dont change)
+        collision_cost: 5000000.0
+        near_goal_distance: 0.1 #closer then its almost at the goal
+        #trajectory_point_step: 2.0
+        
+      PathAlignCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 26.0 #decreasing means is stays more on the path
+        max_path_occupancy_ratio: 0.05
+        trajectory_point_step: 3
+        threshold_to_consider: 0.3
+        offset_from_furthest: 20
+        use_path_orientations: false
+      PathFollowCritic: 
+        enabled: true
+        cost_power: 1
+        cost_weight: 50.0
+        offset_from_furthest: 2
+        threshold_to_consider: 1.4
+      # PathAngleCritic: #basicly freedom of orientation
+      #   enabled: true
+      #   cost_power: 1
+      #   cost_weight: 2.0 #how relaxed it is on path direction
+      #   offset_from_furthest: 4
+      #   threshold_to_consider: 0.5
+      #   max_angle_to_furthest: 1.0
+      #   forward_preference: false
+      #   mode: 2 # use this to let the controller use orientation information given by smac planner
+
+      # VelocityDeadbandCritic:
+      #   enabled: true
+      #   cost_power: 1
+      #   cost_weight: 35.0
+      #   deadband_velocities: [0.05, 0.05, 0.05]
+      # TwirlingCritic: #prevents unnecessary dancing
+      #   enabled: true
+      #   twirling_cost_power: 1
+      #   twirling_cost_weight: 10.0 #how strongly is prevents dancing
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      update_frequency: 5.0
+      publish_frequency: 5.0
+      global_frame: map
+      robot_base_frame: base_footprint
+      use_sim_time: False
+      footprint: "[[-0.21400470963506424, 0.16432824660621712],[-0.2876202119268987, 0.08529984299813223],[-0.2875377464800292, -0.09049320604770818],[-0.3199999866813172, -0.12997691868431166],[-0.24551616371910745, -0.20599414670480568],[-0.2027356743513886, -0.16421265827861775],[0.19387838597158336, -0.16438290060036115],[0.2645695338177052, -0.09042781352708208],[0.26447759065022575, 0.0803463313526982],[0.30599895906522856, 0.12820404976675007],[0.23579595023324992, 0.1959989590652286],[0.1983463313526982, 0.1644775906502257]]"
+      resolution: 0.05
+      track_unknown_space: false
+      rolling_window: false
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: True
+        subscribe_to_updates: True
+        map_topic: /map
+        enabled: True
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True
+        observation_sources: scan_multi
+        scan:
+          topic: /scan_multi
+          max_obstacle_height: 2.0
+          clearing: False
+          marking: True
+          data_type: "LaserScan"
+          raytrace_max_range: 3.0
+          raytrace_min_range: 0.0 #from when the obstacle layer will start clearing objects (part of the body? ->0.2?)
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.0 #.05 could filter out noise
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0 #how quickly the cost decays
+        inflation_radius: 0.6 #how far it stays clear of objects
+        enabled: True
+      always_send_full_costmap: True
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      update_frequency: 3.0
+      publish_frequency: 3.0
+      global_frame: map
+      robot_base_frame: base_footprint
+      use_sim_time: False
+      rolling_window: true
+      width: 5
+      height: 5
+      resolution: 0.02
+      footprint: "[[-0.21400470963506424, 0.16432824660621712],[-0.2876202119268987, 0.08529984299813223],[-0.2875377464800292, -0.09049320604770818],[-0.3199999866813172, -0.12997691868431166],[-0.24551616371910745, -0.20599414670480568],[-0.2027356743513886, -0.16421265827861775],[0.19387838597158336, -0.16438290060036115],[0.2645695338177052, -0.09042781352708208],[0.26447759065022575, 0.0803463313526982],[0.30599895906522856, 0.12820404976675007],[0.23579595023324992, 0.1959989590652286],[0.1983463313526982, 0.1644775906502257]]"
+      introspection_mode: "disabled"
+      # inflation_layer:
+      #   inflation_radius: 0.30  # Increase this to make the robot stay further away from obstacles
+      #   cost_scaling_factor: 3.0
+      # plugins: ["obstacle_layer", "inflation_layer", "denoise_layer"]
+      plugins:
+        - {name: obstacle_layer, type: "costmap_2d::ObstacleLayer"}
+        - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+        - {name: denoise_layer, type: "nav2_costmap_2d::DenoiseLayer"}
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        # footprint_clearing_enabled: True
+        # combination_method: overwrite
+        observation_sources: scan
+        scan:
+          topic: "/scan_multi"
+          marking: true
+          clearing: true
+          max_obstacle_height: 2.0
+          obstacle_min_range: 0.0
+          obstacle_max_range: 1.5
+          data_type: "LaserScan"
+          raytrace_max_range: 1.5
+          raytrace_min_range: 0.0
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 4.5
+        inflation_radius: 0.5
+        enabled: True
+      denoise_layer:
+        plugin: "nav2_costmap_2d::DenoiseLayer"
+        enabled: True
+        minimal_group_size: 2
+        group_connectivity_type: 8
+
+map_saver:
+  ros__parameters:
+    use_sim_time: False
+    save_map_timeout: 5.0
+    free_thresh_default: 0.25
+    occupied_thresh_default: 0.65
+    map_subscribe_transient_local: True
+
+planner_server:
+ ros__parameters:
+   expected_planner_frequency: 5.0
+   use_sim_time: False
+   planner_plugins: ["GridBased"]
+   GridBased:
+     plugin: "nav2_navfn_planner/NavfnPlanner"
+     tolerance: 0.5
+     use_astar: false
+     allow_unknown: true
+
+smoother_server:
+  ros__parameters:
+    use_sim_time: False
+    smoother_plugins: ["simple_smoother"]
+    simple_smoother:
+      plugin: "nav2_smoother::SimpleSmoother"
+      tolerance: 1.0e-10
+      max_its: 1000
+      do_refinement: True
+
+behavior_server:
+  ros__parameters:
+    costmap_topic: local_costmap/costmap_raw
+    footprint_topic: local_costmap/published_footprint
+    cycle_frequency: 5.0
+    behavior_plugins: ["spin", "backup", "drive_on_heading", "assisted_teleop", "wait"]
+    spin:
+      plugin: "nav2_behaviors/Spin"
+    backup:
+      plugin: "nav2_behaviors/BackUp"
+    drive_on_heading:
+      plugin: "nav2_behaviors/DriveOnHeading"
+    wait:
+      plugin: "nav2_behaviors/Wait"
+    assisted_teleop:
+      plugin: "nav2_behaviors/AssistedTeleop"
+    global_frame: odom
+    robot_base_frame: base_footprint
+    transform_tolerance: 1.0
+    use_sim_time: False
+    simulate_ahead_time: 2.0
+    max_rotational_vel: 0.1
+    min_rotational_vel: 0.05
+    rotational_acc_lim: 0.2
+    action_server_result_timeout: 600
+
+robot_state_publisher:
+  ros__parameters:
+    use_sim_time: False
+
+waypoint_follower:
+  ros__parameters:
+    use_sim_time: False
+    loop_rate: 20 #could be lower for computing
+    stop_on_failure: false
+    waypoint_task_executor_plugin: "wait_at_waypoint"
+    wait_at_waypoint:
+      plugin: "nav2_waypoint_follower::WaitAtWaypoint"
+      enabled: True
+      waypoint_pause_duration: 200 #stands still at waypoint
+
+velocity_smoother:
+  ros__parameters:
+    use_sim_time: False
+    smoothing_frequency: 20.0
+    scale_velocities: false
+    feedback: "OPEN_LOOP"
+    max_velocity: [0.1, 0.1, 0.5]
+    min_velocity: [-0.1, -0.1, -0.5]
+    deadband_velocity: [0.0, 0.0, 0.0]
+    velocity_timeout: 1.0
+    max_accel: [0.1, 0.1, 0.3]
+    max_decel: [-0.1, -0.1, -0.3]
+    odom_topic: "odom"
+    odom_duration: 0.1
+    use_realtime_priority: false
+    enable_stamped_cmd_vel: false

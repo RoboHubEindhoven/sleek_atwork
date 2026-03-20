@@ -1,0 +1,134 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="lidars_urdf_xacro">
+  
+    <link name="lidar_link1">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.125"/>
+        <inertia ixx="0.001"  ixy="0"  ixz="0" iyy="0.001" iyz="0" izz="0.001" />
+      </inertial>
+      <visual>
+        <origin xyz="-0.014 0 0.035" rpy="0 3.14 -1.571"/>
+        <geometry>
+          <mesh
+            filename="file://$(find sleek_description)/meshes/sleek_base/lidar_link.stl" />
+        </geometry>
+        <material
+          name="">
+          <color
+            rgba="0.596078431372549 0.666666666666667 0.686274509803922 1" />
+        </material>
+      </visual>
+
+      <collision>
+        <origin xyz="-0.014 0 0.035" rpy="0 3.14 -1.571"/>
+        <geometry>
+          <mesh
+            filename="file://$(find sleek_description)/meshes/sleek_base/lidar_link.stl" />
+        </geometry>
+      </collision>
+    </link>
+
+    <gazebo reference="lidar_link1">
+      <sensor name="lidar1" type="ray">
+        <pose>0.215 0 0.215 0 0 0</pose>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <update_rate>5</update_rate>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1.00000</resolution>
+              <min_angle>-2.000000</min_angle>
+              <max_angle>2.2000000</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.050000</min>
+            <max>5</max>
+            <resolution>0.015000</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.01</stddev>
+          </noise>
+        </ray>
+        <plugin name="scan" filename="libgazebo_ros_ray_sensor.so">
+          <ros>
+            <remapping>~/out:=scan</remapping>
+          </ros>
+          <output_type>sensor_msgs/LaserScan</output_type>
+          <frame_name>lidar_link1</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+
+    <link name="lidar_link2">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.125"/>
+        <inertia ixx="0.001"  ixy="0"  ixz="0" iyy="0.001" iyz="0" izz="0.001" />
+      </inertial>
+      <visual>
+        <origin xyz="-0.01 0 0.035" rpy="0 3.14 -1.571"/>
+        <geometry>
+          <mesh
+            filename="file://$(find sleek_description)/meshes/sleek_base/lidar2_link.stl" />
+        </geometry>
+        <material
+          name="">
+          <color
+            rgba="0.596078431372549 0.666666666666667 0.686274509803922 1" />
+        </material>
+      </visual>
+
+      <collision>
+        <origin xyz="-0.01 0 0.035" rpy="0 3.14 -1.571"/>
+        <geometry>
+          <mesh
+            filename="file://$(find sleek_description)/meshes/sleek_base/lidar2_link.stl" />
+        </geometry>
+      </collision>
+    </link>
+
+    <gazebo reference="lidar_link2">
+      <sensor name="lidar2" type="ray">
+        <pose>0.215 0 0.215 0 0 0</pose>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <update_rate>5</update_rate>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1.00000</resolution>
+              <min_angle>-2.00000</min_angle>
+              <max_angle>2.00000</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.050000</min>
+            <max>5</max>
+            <resolution>0.015000</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.01</stddev>
+          </noise>
+        </ray>
+        <plugin name="scan2" filename="libgazebo_ros_ray_sensor.so">
+          <ros>
+            <remapping>~/out:=scan2</remapping>
+          </ros>
+          <output_type>sensor_msgs/LaserScan</output_type>
+          <frame_name>lidar_link2</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+  
+  </xacro:macro>
+</robot>

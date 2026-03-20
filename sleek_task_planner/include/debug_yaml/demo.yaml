@@ -1,0 +1,26 @@
+# Default debug configuration for task planner testing
+# Object names will be automatically converted to IDs when sending to behavior tree
+
+challenge:
+  type: "DEBUG_TEST"
+  prep_time: 180
+  exec_time: 600
+  loop: true        # Enable looping of the task sequence
+
+# List of tables to execute in sequence
+# Table type is automatically determined from the table name prefix
+tables:
+  - name: "WS01"
+    pick_objects: ["F20_20_B", "M20", "F20_20_G"]   # Object names to pick
+    place_objects:                                  # Objects to place with drop locations
+      - name: "F20_20_B"
+        drop_location: "WS01"
+      - name: "M20"
+        drop_location: "WS01"
+      - name: "F20_20_G"
+        drop_location: "WS01"
+    # current_stored_objects:
+    #   - storage_1: ""
+    #   - storage_2: ""
+    #   - storage_3: ""
+    behavior_tree: "OnlyManipulation"

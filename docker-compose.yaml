@@ -1,0 +1,115 @@
+# Copyright (C) 2025  RoboHub Eindhoven
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License
+# version 2 as published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# Docker Compose file for Sleek Source Packages
+#
+# Usage:
+#
+# To build the images:
+#   docker compose build
+#
+# To start up a specific service by name:
+#   docker compose up <service_name>
+#
+# To open an interactive shell to a running container:
+#   docker exec -it <container_name> bash
+
+name: sleek 
+services:
+  # Developer base container
+  dev:
+    image: sleek:dev 
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dev
+      args:
+        - UID=${UID:-1000}
+        - GID=${UID:-1000}
+        - USERNAME=${USERNAME:-devuser}
+    user: ${USERNAME:-devuser}
+    # Interactive shell
+    stdin_open: true
+    tty: true
+    # Networking and IPC for ROS 2
+    network_mode: host
+    ipc: host
+    # Needed to display graphical applications
+    privileged: True
+    environment:
+      # Allows graphical programs in the container.
+      - DISPLAY=${DISPLAY:-host.docker.internal:0}
+      - LIBGL_ALWAYS_INDIRECT=0
+      - QT_X11_NO_MITSHM=1
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    volumes:
+      # Allows graphical programs in the container.
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      ##- ${XAUTHORITY:-${HOME:-$HOMEPATH}/.Xauthority}:/root/.Xauthority
+      - ./sleek_base:/home/${USERNAME}/sleek_base_ws/src/sleek_base:rw
+    devices:
+      - /dev/input/js0:/dev/input/js0
+    command: sleep infinity
+      
+
+  # Overlay image containing the source code.
+  overlay-nav:
+    extends: dev
+    image: sleek:nav
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: overlay-nav
+    volumes:
+      # Mount the source code
+      - ./sleek_navigation:/home/${USERNAME}/sleek_nav_ws/src/sleek_navigation:rw
+      # # Mount colcon build artifacts for faster rebuilds
+      # - ./.colcon/nav/build/:/nav/build/:rw
+      # - ./.colcon/nav/install/:/nav/install/:rw
+      # - ./.colcon/nav/log/:/nav/log/:rw
+    command: sleep infinity
+
+  # Overlay image containing the source code.
+  overlay-sim:
+    extends: dev
+    image: sleek:sim
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: overlay-sim
+    environment:
+      - GAZEBO_MASTER_URI=http://127.0.0.1:11345
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    volumes:
+      # Mount the source code , this mount is deviating from the rest, we don't need gazebo_ros_pkgs
+      - ./sleek_gazebo/sleek_gazebo:/home/${USERNAME}/sleek_sim_ws/src/sleek_gazebo:rw
+      # # Mount colcon build artifacts for faster rebuilds
+      # - ./.colcon/sim/build/:/sim/build/:rw
+      # - ./.colcon/sim/install/:/sim/install/:rw
+      # - ./.colcon/sim/log/:/sim/log/:rw
+    command: bash -c "
+        sleep infinity"
+
+  # Overlay image containing the source code.
+  overlay-bt:
+    extends: dev
+    image: sleek:bt
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: overlay-bt
+    volumes:
+      # Mount the source code , both task planner + behaviour tree + vision interfaces
+      - ./sleek_behavior_tree:/home/${USERNAME}/sleek_bt_ws/src/sleek_behavior_tree:rw
+      - ./sleek_task_planner:/home/${USERNAME}/sleek_bt_ws/src/sleek_task_planner:rw
+      - ./sleek_vision/sleek_vision_interfaces:/home/${USERNAME}/sleek_bt_ws/src/sleek_vision_interfaces:rw
+    command: bash -c "
+        sleep infinity"

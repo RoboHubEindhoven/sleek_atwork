@@ -1,0 +1,82 @@
+default_strength: 250
+
+objects:
+  # Basic Object Set
+  - id: 11
+    name: "F20_20_B"                   # "Small black profile"
+    strength: 250
+  - id: 12
+    name: "F20_20_G"                   # "Small gray profile"
+    strength: 250
+  - id: 13
+    name: "S40_40_B"                   # "Large black profile"
+    strength: 200
+  - id: 14
+    name: "S40_40_G"                   # "Large gray profile"
+    strength: 200
+  - id: 15
+    name: "M20_100"                    # "Screw"
+    strength: 475
+  - id: 16
+    name: "M20"                        # "Small nut"
+    strength: 250
+  - id: 17
+    name: "M30"                        # "Large nut"
+    strength: 250
+  - id: 18
+    name: "R20"                        # "Round profile"
+    strength: 250
+
+  # Advanced Object Set - Part 1
+  - id: 20
+    name: "Axis2"                      # "Steel axis"
+    strength: 350
+  - id: 21
+    name: "Bearing2"                   # "Bearing"
+    strength: 250
+  - id: 22
+    name: "Housing"                    # "Housing"
+    strength: 250
+  - id: 23
+    name: "Motor2"                     # "Motor"
+    strength: 550
+  - id: 24
+    name: "Spacer"                     # "Flanged spacer"
+    strength: 250
+
+  # Advanced Object Set - Part 2
+  - id: 25
+    name: "Screwdriver"                # "Screwdriver"
+    strength: 250
+  - id: 26
+    name: "Wrench"                     # "Wrench"
+    strength: 250
+  - id: 27
+    name: "Drill"                      # "Drill"
+    strength: 500
+  - id: 28
+    name: "AllenKey"                   # "Allen key"
+    strength: 250
+
+
+  # ROCKIN Set
+  - id: 31
+    name: "BEARING_BOX"
+  - id: 32
+    name: "BEARING"
+  - id: 33
+    name: "AXIS"
+  - id: 34
+    name: "DISTANCE_TUBE"
+  - id: 35
+    name: "MOTOR"
+
+  # CONTAINER Set
+  - id: 40
+    name: "CONTAINER_RED"
+  - id: 41
+    name: "CONTAINER_BLUE"
+
+  # CAVITY Set
+  - id: 50
+    name: "F20_20_H"

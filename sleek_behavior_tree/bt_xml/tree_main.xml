@@ -1,0 +1,806 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) 2025  RoboHub Eindhoven
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+version 2 as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details. -->
+
+<root BTCPP_format="4"
+      main_tree_to_execute="CompetitionTree">
+  <BehaviorTree ID="CompetitionTree">
+    <Sequence>
+      <ParseTaskPlannerPayload payload="{payload}"
+                               table_name="{current_table_name}"
+                               table_type="{table_type}"
+                               pick_objects="{pick_objects}"
+                               place_objects="{place_objects}"
+                               current_stored_objects="{current_stored_objects}"/>
+      <Script code="execute_order:=''"/>
+      <Sequence>
+        <DecideExecutionOrder pick_objects="{pick_objects}"
+                              place_objects="{place_objects}"
+                              current_stored_objects="{current_stored_objects}"
+                              max_capacity="3"
+                              execute_order="{execute_order}"/>
+        <GetTablePoses table_name="{current_table_name}"
+                       yaml_name="table_sub_poses_testarena"
+                       table_height="{current_table_height}"
+                       main_pose="{current_table_main_pose}"
+                       table_poses="{current_sub_poses}"
+                       sub_pose_count="{current_sub_pose_count}"/>
+        <SubTree ID="DriveToPose"
+                 target_pose="{current_table_main_pose}"/>
+        <Fallback>
+          <Sequence _skipIf="execute_order!='place_first'">
+            <SubTree ID="PlaceObjects"
+                     table_name="{current_table_name}"
+                     table_height="{current_table_height}"
+                     object_queue="{place_objects}"
+                     current_stored_objects="{current_stored_objects}"
+                     _skipIf="place_objects==''"/>
+            <SubTree ID="PickUpObjects"
+                     table_name="{current_table_name}"
+                     table_height="{current_table_height}"
+                     table_poses="{current_sub_poses}"
+                     allow_driving="true"
+                     sub_pose_count="{current_sub_pose_count}"
+                     object_queue="{pick_objects}"
+                     current_stored_objects="{current_stored_objects}"
+                     _skipIf="pick_objects==''"/>
+          </Sequence>
+          <Sequence _skipIf="execute_order!='pick_first'">
+            <SubTree ID="PickUpObjects"
+                     table_name="{current_table_name}"
+                     table_height="{current_table_height}"
+                     table_poses="{current_sub_poses}"
+                     allow_driving="true"
+                     sub_pose_count="{current_sub_pose_count}"
+                     object_queue="{pick_objects}"
+                     current_stored_objects="{current_stored_objects}"
+                     _skipIf="pick_objects==''"/>
+            <SubTree ID="PlaceObjects"
+                     table_name="{current_table_name}"
+                     table_height="{current_table_height}"
+                     object_queue="{place_objects}"
+                     current_stored_objects="{current_stored_objects}"
+                     _skipIf="place_objects==''"/>
+          </Sequence>
+          <ForceFailure>
+            <ConsolePrint message="failed manipulation"/>
+          </ForceFailure>
+        </Fallback>
+      </Sequence>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="DriveToPose">
+    <Sequence>
+      <SubTree ID="Home"/>
+      <RetryUntilSuccessful num_attempts="3">
+        <GoToPose pose="{table_pose}"/>
+      </RetryUntilSuccessful>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="Home">
+    <Fallback>
+      <Sequence>
+        <PublishToArduino gripper_state="true"
+                          gripper_width=""/>
+        <XarmJointPlanService target="0.0; -1.5707963705062866; 0.0; 0.0; -1.5707963705062866; 1.5707963705062866"/>
+        <XarmExecPlanService wait="true"/>
+      </Sequence>
+      <ForceFailure>
+        <ConsolePrint message="failed to home"/>
+      </ForceFailure>
+    </Fallback>
+  </BehaviorTree>
+
+  <BehaviorTree ID="Navigation">
+    <Sequence>
+      <ParseTaskPlannerPayload payload="{payload}"
+                               table_name="{table_name}"
+                               table_type=""
+                               pick_objects=""
+                               place_objects="{sub_pose_count}"
+                               current_stored_objects="{current_stored_objects}"/>
+      <SubTree ID="DriveToPose"
+               target_pose=""
+               table_name="{table_name}"/>
+      <Delay delay_msec="10000">
+        <AlwaysSuccess/>
+      </Delay>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="OnlyManipulation">
+    <Sequence>
+      <ParseTaskPlannerPayload payload="{payload}"
+                               table_name="{current_table_name}"
+                               table_type="{table_type}"
+                               pick_objects="{pick_objects}"
+                               place_objects="{place_objects}"
+                               current_stored_objects="{current_stored_objects}"/>
+      <Script code="execute_order:=''"/>
+      <Sequence>
+        <DecideExecutionOrder pick_objects="{pick_objects}"
+                              place_objects="{place_objects}"
+                              current_stored_objects="{current_stored_objects}"
+                              max_capacity="3"
+                              execute_order="{execute_order}"/>
+        <GetTablePoses table_name="{current_table_name}"
+                       yaml_name="table_sub_poses_testarena"
+                       table_height="{current_table_height}"
+                       main_pose="{current_table_main_pose}"
+                       table_poses="{current_sub_poses}"
+                       sub_pose_count="{current_sub_pose_count}"/>
+        <Fallback>
+          <Sequence _skipIf="execute_order!='place_first'">
+            <SubTree ID="PlaceObjects"
+                     table_name="{current_table_name}"
+                     table_height="{current_table_height}"
+                     object_queue="{place_objects}"
+                     current_stored_objects="{current_stored_objects}"
+                     _skipIf="place_objects==''"/>
+            <SubTree ID="PickUpObjects"
+                     table_name="{current_table_name}"
+                     table_height="{current_table_height}"
+                     table_poses="{current_sub_poses}"
+                     allow_driving="false"
+                     sub_pose_count="{current_sub_pose_count}"
+                     object_queue="{pick_objects}"
+                     current_stored_objects="{current_stored_objects}"
+                     _skipIf="pick_objects==''"/>
+          </Sequence>
+          <Sequence _skipIf="execute_order!='pick_first'">
+            <SubTree ID="PickUpObjects"
+                     table_name="{current_table_name}"
+                     table_height="{current_table_height}"
+                     table_poses="{current_sub_poses}"
+                     allow_driving="false"
+                     sub_pose_count="{current_sub_pose_count}"
+                     object_queue="{pick_objects}"
+                     current_stored_objects="{current_stored_objects}"
+                     _skipIf="pick_objects==''"/>
+            <SubTree ID="PlaceObjects"
+                     table_name="{current_table_name}"
+                     table_height="{current_table_height}"
+                     object_queue="{place_objects}"
+                     current_stored_objects="{current_stored_objects}"
+                     _skipIf="place_objects==''"/>
+          </Sequence>
+          <ForceFailure>
+            <ConsolePrint message="failed manipulation"/>
+          </ForceFailure>
+        </Fallback>
+      </Sequence>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="PickCurrentObject">
+    <Sequence>
+      <XarmJointPlanService target="{pickup_joints}"/>
+      <XarmExecPlanService wait="true"/>
+      <XarmCartesianPathService pose="{object_pose}"
+                                position=""
+                                orientation=""
+                                z_offset="0.1"/>
+      <PublishToArduino gripper_state="true"
+                        gripper_width=""/>
+      <Sequence name="PickingTheObject">
+        <XarmExecPlanService wait="true"/>
+        <XarmCartesianPathService pose="{object_pose}"
+                                  position=""
+                                  orientation=""
+                                  z_offset="0.0"/>
+        <Delay delay_msec="500">
+          <XarmExecPlanService wait="true"/>
+        </Delay>
+      </Sequence>
+      <PublishToArduino gripper_state="false"
+                        gripper_width=""/>
+      <Sequence>
+        <XarmCartesianPathService pose="{object_pose}"
+                                  position=""
+                                  orientation=""
+                                  z_offset="0.1"/>
+        <Delay delay_msec="3000">
+          <XarmExecPlanService wait="true"/>
+        </Delay>
+      </Sequence>
+      <XarmJointPlanService target="{pickup_joints}"/>
+      <XarmExecPlanService wait="true"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="PickUpObjects">
+    <Sequence>
+      <SubTree ID="Home"/>
+      <LoadConfigs config_file="landmark_locations"/>
+      <IfThenElse>
+        <ScriptCondition code="sub_pose_count==0"/>
+        <Script code="loop_iterations:=1"/>
+        <Script code="loop_iterations:=sub_pose_count"/>
+      </IfThenElse>
+      <Fallback>
+        <Repeat num_cycles="{loop_iterations}">
+          <Sequence _skipIf="object_queue=='[]'">
+            <Fallback _skipIf="sub_pose_count==0">
+              <Sequence>
+                <PopObjectQueue if_empty="SUCCESS"
+                                pop_item=""
+                                current_item=""
+                                item_pose="{next_table_pose}"
+                                queue="{table_poses}"/>
+                <ConsolePrint message="'\ndriving to next sub pose\n'"/>
+                <IfThenElse>
+                  <ScriptCondition code="allow_driving==true"/>
+                  <SubTree ID="DriveToPose"
+                           target_pose="{next_table_pose}"/>
+                  <Delay delay_msec="5000">
+                    <ConsolePrint message="\n\n -------SIMULATING DRIVING------- \n\n"/>
+                  </Delay>
+                </IfThenElse>
+              </Sequence>
+              <ForceFailure>
+                <ConsolePrint message="'failed to go to sub pose"/>
+              </ForceFailure>
+            </Fallback>
+            <SetBlackboard value="{object_queue}"
+                           output_key="temp_object_queue"/>
+            <Sequence>
+              <XarmJointPlanService target="{scan_joints}"/>
+              <XarmExecPlanService wait="true"/>
+            </Sequence>
+            <VisionDummy scanned_objects="{scanned_objects}"/>
+            <ConsolePrint message="current scanned objects:\n{scanned_objects}"/>
+            <LoopObjectQueue if_empty="SUCCESS"
+                             delimiter=";"
+                             value="{current_object_id}"
+                             queue="{temp_object_queue}">
+              <Sequence>
+                <GetObjectPose scanned_objects="{scanned_objects}"
+                               object_id="{current_object_id}"
+                               table_height="{table_height}"
+                               object_pose="{current_object_pose}"/>
+                <ConsolePrint message="Scanned objects:\n{scanned_objects}\n\ncurrent object id: {current_object_id}"/>
+                <Fallback>
+                  <Sequence>
+                    <SubTree ID="PickCurrentObject"
+                             object_pose="{current_object_pose}"
+                             pickup_joints="{pickup_joints}"
+                             object_id="{current_object_id}"/>
+                    <ConsolePrint message="'succesfully picked up id: {current_object_id}'"/>
+                  </Sequence>
+                  <ForceFailure>
+                    <ConsolePrint message="'failed to pickup id: {current_object_id}'"/>
+                  </ForceFailure>
+                </Fallback>
+                <Fallback>
+                  <SubTree ID="StoreCurrentObject"
+                           current_stored_objects="{current_stored_objects}"
+                           object_id="{current_object_id}"
+                           _autoremap="false"/>
+                  <ForceFailure>
+                    <ConsolePrint message="'failed to store id: {current_object_id}'"/>
+                  </ForceFailure>
+                </Fallback>
+                <PopObjectQueue if_empty="SUCCESS"
+                                pop_item="{current_object_id}"
+                                current_item=""
+                                item_pose=""
+                                queue="{object_queue}"/>
+              </Sequence>
+            </LoopObjectQueue>
+            <IfThenElse>
+              <ScriptCondition code="object_queue=='[]'"/>
+              <ConsolePrint message="'\nobject queue is empty exiting loop...\n'"/>
+              <ConsolePrint message="'\nRemaining objects to pickup:\n{object_queue}\n\n'"/>
+            </IfThenElse>
+          </Sequence>
+        </Repeat>
+        <ForceFailure>
+          <ConsolePrint message="'\nThese objects are not found: {object_queue}\nexiting loop...'"/>
+        </ForceFailure>
+      </Fallback>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="PlaceCurrentObject">
+    <Sequence>
+      <ConsolePrint message="current table height is: {table_height}"/>
+      <Script code="gripper_hover := (table_height + 0.1)"/>
+      <Script code="gripper_pick := (table_height+0.0035)"/>
+      <XarmCartesianPathService pose="{place_pose}"
+                                position=""
+                                orientation=""
+                                z_offset="{gripper_hover}"/>
+      <XarmExecPlanService wait="true"/>
+      <XarmCartesianPathService pose="{place_pose}"
+                                position=""
+                                orientation=""
+                                z_offset="{gripper_pick}"/>
+      <XarmExecPlanService wait="true"/>
+      <PublishToArduino gripper_state="true"
+                        gripper_width=""/>
+      <Delay delay_msec="3000">
+        <AlwaysSuccess/>
+      </Delay>
+      <XarmCartesianPathService pose="{place_pose}"
+                                position=""
+                                orientation=""
+                                z_offset="{gripper_hover}"/>
+      <XarmExecPlanService wait="true"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="PlaceObjects">
+    <Sequence>
+      <LoadConfigs config_file="place_joints"/>
+      <LoadConfigs config_file="store_joints"/>
+      <Script code="location_1:=false; location_2:=false; location_3:=false"/>
+      <OutputCurrentStoredObjects current_stored_objects="{current_stored_objects}"
+                                  storage_1="{storage_1}"
+                                  storage_2="{storage_2}"
+                                  storage_3="{storage_3}"/>
+      <SetBlackboard value="{object_queue}"
+                     output_key="temp_object_queue"/>
+      <LoopObjectQueue if_empty=""
+                       delimiter=";"
+                       value="{current_object_id}"
+                       queue="{temp_object_queue}">
+        <Sequence>
+          <IfThenElse>
+            <ScriptCondition code="storage_1==current_object_id || storage_2==current_object_id || storage_3==current_object_id"/>
+            <Fallback>
+              <Sequence>
+                <SubTree ID="storage_movement"
+                         handle_type="pick"
+                         store_pose="{store_1}"
+                         object_id="{current_object_id}"
+                         z_drop="{z_drop}"
+                         z_place="{z_place}"
+                         storage_number="{storage_1}"
+                         _skipIf="storage_1!=current_object_id"/>
+                <SubTree ID="storage_movement"
+                         handle_type="pick"
+                         store_pose="{store_2}"
+                         object_id="{current_object_id}"
+                         z_drop="{z_drop}"
+                         z_place="{z_place}"
+                         storage_number="{storage_2}"
+                         _skipIf="storage_2!=current_object_id"/>
+                <SubTree ID="storage_movement"
+                         handle_type="pick"
+                         store_pose="{store_3}"
+                         object_id="{current_object_id}"
+                         z_drop="{z_drop}"
+                         z_place="{z_place}"
+                         storage_number="{storage_3}"
+                         _skipIf="storage_3!=current_object_id"/>
+                <ConsolePrint message="succesfully retreived object {current_object_id} from storage"/>
+              </Sequence>
+              <ForceFailure>
+                <ConsolePrint message="FAILED picking object {current_object_id} from storage..."/>
+              </ForceFailure>
+            </Fallback>
+            <ForceFailure>
+              <ConsolePrint message="FAILING TO PLACE object id: {current_object_id}, object is not in storage..."/>
+            </ForceFailure>
+          </IfThenElse>
+          <XarmJointPlanService target="{preplace_joints}"/>
+          <XarmExecPlanService wait="true"/>
+          <Sequence>
+            <Fallback>
+              <Precondition else="FAILURE"
+                            if="location_1==false">
+                <Sequence>
+                  <SetBlackboard value="{place_1}"
+                                 output_key="place_pose"/>
+                  <Script code="location_1=true"/>
+                </Sequence>
+              </Precondition>
+              <Precondition else="FAILURE"
+                            if="location_2==false">
+                <Sequence>
+                  <SetBlackboard value="{place_2}"
+                                 output_key="place_pose"/>
+                  <Script code="location_2=true"/>
+                </Sequence>
+              </Precondition>
+              <Precondition else="FAILURE"
+                            if="location_3==false">
+                <Sequence>
+                  <SetBlackboard value="{place_3}"
+                                 output_key="place_pose"/>
+                  <Script code="location_3=true"/>
+                </Sequence>
+              </Precondition>
+              <ForceFailure>
+                <ConsolePrint message="no placing manipulation"/>
+              </ForceFailure>
+            </Fallback>
+            <SubTree ID="PlaceCurrentObject"
+                     place_pose="{place_pose}"
+                     table_height="{table_height}"/>
+            <ConsolePrint message="\n\n\nplacing......\n\n\n"/>
+            <PopObjectQueue if_empty=""
+                            pop_item="{current_object_id}"
+                            current_item=""
+                            item_pose=""
+                            queue="{object_queue}"/>
+          </Sequence>
+          <XarmJointPlanService target="{preplace_joints}"/>
+          <XarmExecPlanService wait="true"/>
+        </Sequence>
+      </LoopObjectQueue>
+      <UpdateCurrentStoredObjects storage_1="{storage_1}"
+                                  storage_2="{storage_2}"
+                                  storage_3="{storage_3}"
+                                  current_stored_objects="{current_stored_objects}"/>
+      <XarmJointPlanService target="{preplace_joints}"/>
+      <XarmExecPlanService wait="true"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="SmartPlacing">
+    <Sequence>
+      <VisionGetDetectedObjectsService scanned_objects="{scanned_objects}"/>
+      <FindPlacingPose scanned_objects=""
+                       table_height=""
+                       place_pose=""/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="StoreCurrentObject">
+    <Sequence>
+      <LoadConfigs config_file="store_joints"/>
+      <OutputCurrentStoredObjects current_stored_objects="{current_stored_objects}"
+                                  storage_1="{storage_1}"
+                                  storage_2="{storage_2}"
+                                  storage_3="{storage_3}"/>
+      <Fallback>
+        <Precondition else="FAILURE"
+                      if="storage_1==''">
+          <Sequence>
+            <SubTree ID="storage_movement"
+                     handle_type="place"
+                     store_pose="{store_1}"
+                     object_id="{object_id}"
+                     z_drop="{z_drop}"
+                     z_place="{z_place}"
+                     storage_number="{storage_1}"/>
+            <ConsolePrint message="succesfully stored object: {object_id} at storage_1"/>
+          </Sequence>
+        </Precondition>
+        <Precondition else="FAILURE"
+                      if="storage_2==''">
+          <Sequence>
+            <SubTree ID="storage_movement"
+                     handle_type="place"
+                     store_pose="{store_2}"
+                     object_id="{object_id}"
+                     z_drop="{z_drop}"
+                     z_place="{z_place}"
+                     storage_number="{storage_2}"/>
+            <ConsolePrint message="succesfully stored object: {object_id} at storage_2"/>
+          </Sequence>
+        </Precondition>
+        <Precondition else="FAILURE"
+                      if="storage_3==''">
+          <Sequence>
+            <SubTree ID="storage_movement"
+                     handle_type="place"
+                     store_pose="{store_3}"
+                     object_id="{object_id}"
+                     z_drop="{z_drop}"
+                     z_place="{z_place}"
+                     storage_number="{storage_3}"/>
+            <ConsolePrint message="succesfully stored object: {object_id} at storage_3"/>
+          </Sequence>
+        </Precondition>
+        <ForceFailure>
+          <ConsolePrint message="ERROR: tried to store object but storage is full....."/>
+        </ForceFailure>
+      </Fallback>
+      <UpdateCurrentStoredObjects storage_1="{storage_1}"
+                                  storage_2="{storage_2}"
+                                  storage_3="{storage_3}"
+                                  current_stored_objects="{current_stored_objects}"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="VisionCom">
+    <Repeat num_cycles="2">
+      <Sequence>
+        <LoadConfigs config_file="landmark_locations"/>
+        <XarmJointPlanService target="{scan_joints}"/>
+        <XarmExecPlanService wait="true"/>
+        <RetryUntilSuccessful num_attempts="-1">
+          <VisionGetDetectedObjectsService scanned_objects="{scanned_objects}"/>
+        </RetryUntilSuccessful>
+        <ConsolePrint message="\nReceived objects from vision:\n{scanned_objects}\n"/>
+        <GetObjectPose scanned_objects="{scanned_objects}"
+                       object_id="4"
+                       table_height=""
+                       object_pose="{object_pose}"/>
+        <ConsolePrint message="trying to pick up object id: 2"/>
+        <Sequence>
+          <XarmJointPlanService target="{pickup_joints}"/>
+          <XarmExecPlanService wait="true"/>
+          <XarmCartesianPathService pose="{object_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="0.25"/>
+          <Delay delay_msec="4000">
+            <XarmExecPlanService wait="true"/>
+          </Delay>
+          <XarmCartesianPathService pose="{object_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="0.18"/>
+          <XarmExecPlanService wait="true"/>
+          <PublishToArduino gripper_state="false"
+                            gripper_width=""/>
+          <XarmCartesianPathService pose="{object_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="0.25"/>
+          <Delay delay_msec="4000">
+            <XarmExecPlanService wait="true"/>
+          </Delay>
+        </Sequence>
+        <XarmJointPlanService target="{pickup_joints}"/>
+        <XarmExecPlanService wait="true"/>
+        <Sequence name="place object">
+          <XarmCartesianPathService pose="{object_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="0.25"/>
+          <XarmExecPlanService wait="true"/>
+          <XarmCartesianPathService pose="{object_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="0.18"/>
+          <XarmExecPlanService wait="true"/>
+          <PublishToArduino gripper_state="true"
+                            gripper_width=""/>
+          <XarmCartesianPathService pose="{object_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="0.25"/>
+          <Delay delay_msec="4000">
+            <XarmExecPlanService wait="true"/>
+          </Delay>
+        </Sequence>
+      </Sequence>
+    </Repeat>
+  </BehaviorTree>
+
+  <BehaviorTree ID="storage_movement">
+    <Sequence>
+      <LoadConfigs config_file="store_joints"/>
+      <XarmJointPlanService target="{store_joints}"/>
+      <XarmExecPlanService wait="true"/>
+      <Sequence>
+        <Sequence _skipIf="handle_type=='place'">
+          <XarmCartesianPathService pose="{store_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="{z_drop}"/>
+          <XarmExecPlanService wait="true"/>
+          <XarmCartesianPathService pose="{store_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="{z_place}"/>
+          <XarmExecPlanService wait="true"/>
+          <PublishToArduino gripper_state="false"
+                            gripper_width=""/>
+        </Sequence>
+        <Sequence _skipIf="handle_type=='pick'">
+          <Script code="lower_drop :=(z_drop-0.07)"/>
+          <XarmCartesianPathService pose="{store_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="{z_drop}"/>
+          <XarmExecPlanService wait="true"/>
+          <XarmCartesianPathService pose="{store_pose}"
+                                    position=""
+                                    orientation=""
+                                    z_offset="{lower_drop}"/>
+          <XarmExecPlanService wait="true"/>
+          <PublishToArduino gripper_state="true"
+                            gripper_width=""/>
+        </Sequence>
+        <Delay delay_msec="3000">
+          <AlwaysSuccess/>
+        </Delay>
+        <XarmCartesianPathService pose="{store_pose}"
+                                  position=""
+                                  orientation=""
+                                  z_offset="{z_drop}"/>
+        <XarmExecPlanService wait="true"/>
+        <Script code="storage_number=object_id"
+                _skipIf="handle_type!='place'"/>
+        <Script code="storage_number=''"
+                _skipIf="handle_type!='pick'"/>
+      </Sequence>
+      <XarmJointPlanService target="{store_joints}"/>
+      <XarmExecPlanService wait="true"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="test">
+    <Sequence>
+      <ParseTaskPlannerPayload payload="{payload}"
+                               table_name="{current_table_name}"
+                               table_type="{table_type}"
+                               pick_objects="{pick_objects}"
+                               place_objects="{place_objects}"
+                               current_stored_objects="{current_stored_objects}"/>
+      <UpdateCurrentStoredObjects storage_1="1"
+                                  storage_2="2"
+                                  storage_3="3"
+                                  current_stored_objects="{current_stored_objects}"/>
+      <Delay delay_msec="3000">
+        <AlwaysFailure/>
+      </Delay>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Description of Node Models (used by Groot) -->
+  <TreeNodesModel>
+    <Action ID="ConsolePrint">
+      <input_port name="message"/>
+    </Action>
+    <Action ID="DecideExecutionOrder"
+            editable="true">
+      <input_port name="pick_objects"/>
+      <input_port name="place_objects"/>
+      <input_port name="current_stored_objects"/>
+      <input_port name="max_capacity"/>
+      <output_port name="execute_order"/>
+    </Action>
+    <SubTree ID="DriveToPose"
+             editable="true">
+      <input_port name="target_pose"/>
+    </SubTree>
+    <Action ID="FindPlacingPose"
+            editable="true">
+      <input_port name="scanned_objects"/>
+      <input_port name="table_height"/>
+      <output_port name="place_pose"/>
+    </Action>
+    <Action ID="GetObjectPose"
+            editable="true">
+      <input_port name="scanned_objects"/>
+      <input_port name="object_id"/>
+      <input_port name="table_height"/>
+      <output_port name="object_pose"/>
+    </Action>
+    <Action ID="GetTablePoses"
+            editable="true">
+      <input_port name="table_name"/>
+      <input_port name="yaml_name"/>
+      <output_port name="table_height"/>
+      <output_port name="main_pose"/>
+      <output_port name="table_poses">vector of all table poses with each corresponding name</output_port>
+      <output_port name="sub_pose_count"/>
+    </Action>
+    <Action ID="GoToPose">
+      <input_port name="pose"/>
+    </Action>
+    <Action ID="LoadConfigs"
+            editable="true">
+      <input_port name="config_file"/>
+    </Action>
+    <Decorator ID="LoopObjectQueue"
+               editable="true">
+      <input_port name="if_empty"/>
+      <input_port name="delimiter"
+                  default=";">Delimiter used to split/join the queue string</input_port>
+      <output_port name="value"/>
+      <inout_port name="queue"/>
+    </Decorator>
+    <Action ID="OutputCurrentStoredObjects"
+            editable="true">
+      <input_port name="current_stored_objects"/>
+      <output_port name="storage_1"/>
+      <output_port name="storage_2"/>
+      <output_port name="storage_3"/>
+    </Action>
+    <Action ID="ParseTaskPlannerPayload"
+            editable="true">
+      <input_port name="payload"/>
+      <output_port name="table_name"/>
+      <output_port name="table_type"/>
+      <output_port name="pick_objects">string array of object_ids</output_port>
+      <output_port name="place_objects">string array of object_ids</output_port>
+      <output_port name="current_stored_objects">string array of object_ids</output_port>
+    </Action>
+    <SubTree ID="PickUpObjects"
+             editable="true">
+      <input_port name="table_name"/>
+      <input_port name="table_height"/>
+      <input_port name="table_poses"/>
+      <input_port name="allow_driving"
+                  default="true">CHANGE THIS VALUE ONLY FOR TESTING MANIPULATION SEPERATELY</input_port>
+      <input_port name="sub_pose_count"/>
+      <inout_port name="object_queue"/>
+      <inout_port name="current_stored_objects"/>
+    </SubTree>
+    <SubTree ID="PlaceCurrentObject"
+             editable="true">
+      <input_port name="place_pose"/>
+      <input_port name="table_height"/>
+    </SubTree>
+    <SubTree ID="PlaceObjects"
+             editable="true">
+      <input_port name="table_name"/>
+      <input_port name="table_height"/>
+      <inout_port name="object_queue"/>
+      <inout_port name="current_stored_objects"/>
+    </SubTree>
+    <Action ID="PopObjectQueue">
+      <input_port name="if_empty"/>
+      <input_port name="pop_item"/>
+      <output_port name="current_item"/>
+      <output_port name="item_pose"/>
+      <inout_port name="queue"/>
+    </Action>
+    <Action ID="PublishToArduino"
+            editable="true">
+      <input_port name="gripper_state"
+                  default="true">Whether to open or close gripper (true/false)</input_port>
+      <input_port name="gripper_width"/>
+    </Action>
+    <SubTree ID="StoreCurrentObject"
+             editable="true">
+      <inout_port name="current_stored_objects"/>
+    </SubTree>
+    <Action ID="UpdateCurrentStoredObjects"
+            editable="true">
+      <input_port name="storage_1"/>
+      <input_port name="storage_2"/>
+      <input_port name="storage_3"/>
+      <inout_port name="current_stored_objects"/>
+    </Action>
+    <Action ID="VisionDummy">
+      <output_port name="scanned_objects"/>
+    </Action>
+    <Action ID="VisionGetDetectedObjectsService">
+      <output_port name="scanned_objects"/>
+    </Action>
+    <Action ID="XarmCartesianPathService"
+            editable="true">
+      <input_port name="pose"/>
+      <input_port name="position"/>
+      <input_port name="orientation"/>
+      <input_port name="z_offset"
+                  default="0.0">Z offset to apply to the target position</input_port>
+    </Action>
+    <Action ID="XarmExecPlanService"
+            editable="true">
+      <input_port name="wait"
+                  default="true"/>
+    </Action>
+    <Action ID="XarmJointPlanService">
+      <input_port name="target"/>
+    </Action>
+    <SubTree ID="storage_movement"
+             editable="true">
+      <input_port name="handle_type"/>
+      <input_port name="store_pose"/>
+      <input_port name="object_id"/>
+      <input_port name="z_drop"/>
+      <input_port name="z_place"/>
+      <inout_port name="storage_number"/>
+    </SubTree>
+  </TreeNodesModel>
+
+</root>

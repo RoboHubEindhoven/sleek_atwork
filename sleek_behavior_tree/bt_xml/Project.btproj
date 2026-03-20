@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) 2025  RoboHub Eindhoven
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+version 2 as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details. -->
+
+<root BTCPP_format="4" project_name="Project">
+    <include path="tree_main.xml"/>
+    <!-- Description of Node Models (used by Groot) -->
+    <TreeNodesModel>
+        <Action ID="ConsolePrint">
+            <input_port name="message"/>
+        </Action>
+        <Action ID="DecideExecutionOrder" editable="true">
+            <input_port name="pick_objects"/>
+            <input_port name="place_objects"/>
+            <input_port name="current_stored_objects"/>
+            <input_port name="max_capacity"/>
+            <output_port name="execute_order"/>
+        </Action>
+        <SubTree ID="DriveToPose" editable="true">
+            <input_port name="target_pose"/>
+        </SubTree>
+        <Action ID="FindPlacingPose" editable="true">
+            <input_port name="scanned_objects"/>
+            <input_port name="table_height"/>
+            <output_port name="place_pose"/>
+        </Action>
+        <Action ID="GetGripperStrength" editable="true">
+            <input_port name="object_id"/>
+            <output_port name="gripper_strength"/>
+        </Action>
+        <Action ID="GetObjectPose" editable="true">
+            <input_port name="scanned_objects"/>
+            <input_port name="object_id"/>
+            <input_port name="table_height"/>
+            <output_port name="object_pose"/>
+        </Action>
+        <Action ID="GetPose">
+            <input_port name="payload"/>
+            <output_port name="left_pose"/>
+            <output_port name="middle_pose"/>
+            <output_port name="right_pose"/>
+        </Action>
+        <Action ID="GetTablePoses" editable="true">
+            <input_port name="table_name"/>
+            <input_port name="yaml_name"/>
+            <output_port name="table_height"/>
+            <output_port name="main_pose"/>
+            <output_port name="table_poses">vector of all table poses with each corresponding name</output_port>
+            <output_port name="sub_pose_count"/>
+        </Action>
+        <Action ID="GoToPose">
+            <input_port name="pose"/>
+        </Action>
+        <Action ID="GoToPoseLocation">
+            <input_port name="position"/>
+            <input_port name="orientation"/>
+        </Action>
+        <Action ID="LoadConfigs" editable="true">
+            <input_port name="config_file"/>
+        </Action>
+        <Decorator ID="LoopObjectQueue" editable="true">
+            <input_port name="if_empty"/>
+            <input_port name="delimiter" default=";">Delimiter used to split/join the queue string</input_port>
+            <output_port name="value"/>
+            <inout_port name="queue"/>
+        </Decorator>
+        <Action ID="OutputCurrentStoredObjects" editable="true">
+            <input_port name="current_stored_objects"/>
+            <output_port name="storage_1"/>
+            <output_port name="storage_2"/>
+            <output_port name="storage_3"/>
+        </Action>
+        <Action ID="ParseTaskPlannerPayload" editable="true">
+            <input_port name="payload"/>
+            <output_port name="table_name"/>
+            <output_port name="table_type"/>
+            <output_port name="pick_objects">string array of object_ids</output_port>
+            <output_port name="place_objects">string array of object_ids</output_port>
+            <output_port name="current_stored_objects">string array of object_ids</output_port>
+        </Action>
+        <SubTree ID="PickUpObjects" editable="true">
+            <input_port name="table_name"/>
+            <input_port name="table_height"/>
+            <input_port name="table_poses"/>
+            <input_port name="allow_driving" default="true">CHANGE THIS VALUE ONLY FOR TESTING MANIPULATION SEPERATELY</input_port>
+            <input_port name="sub_pose_count"/>
+            <inout_port name="object_queue"/>
+            <inout_port name="current_stored_objects"/>
+        </SubTree>
+        <SubTree ID="PlaceCurrentObject" editable="true">
+            <input_port name="place_pose"/>
+            <input_port name="table_height"/>
+        </SubTree>
+        <SubTree ID="PlaceObjects" editable="true">
+            <input_port name="table_name"/>
+            <input_port name="table_height"/>
+            <inout_port name="object_queue"/>
+            <inout_port name="current_stored_objects"/>
+        </SubTree>
+        <Action ID="PopObjectQueue">
+            <input_port name="if_empty"/>
+            <input_port name="pop_item"/>
+            <output_port name="current_item"/>
+            <output_port name="item_pose"/>
+            <inout_port name="queue"/>
+        </Action>
+        <Action ID="PublishToArduino" editable="true">
+            <input_port name="gripper_state" default="true">Whether to open or close gripper (true/false)</input_port>
+            <input_port name="gripper_width"/>
+        </Action>
+        <SubTree ID="StoreCurrentObject" editable="true">
+            <inout_port name="current_stored_objects"/>
+        </SubTree>
+        <Action ID="UpdateCurrentStoredObjects" editable="true">
+            <input_port name="storage_1"/>
+            <input_port name="storage_2"/>
+            <input_port name="storage_3"/>
+            <inout_port name="current_stored_objects"/>
+        </Action>
+        <Action ID="VisionDummy">
+            <output_port name="scanned_objects"/>
+        </Action>
+        <Action ID="VisionGetDetectedObjectsService">
+            <output_port name="scanned_objects"/>
+        </Action>
+        <Action ID="XarmCartesianPathService" editable="true">
+            <input_port name="pose"/>
+            <input_port name="position"/>
+            <input_port name="orientation"/>
+            <input_port name="z_offset" default="0.0">Z offset to apply to the target position</input_port>
+        </Action>
+        <Action ID="XarmExecPlanService" editable="true">
+            <input_port name="wait" default="true"/>
+        </Action>
+        <Action ID="XarmJointPlanService">
+            <input_port name="target"/>
+        </Action>
+        <Action ID="XarmPosePlanService" editable="true">
+            <input_port name="pose"/>
+            <input_port name="position"/>
+            <input_port name="orientation"/>
+            <input_port name="z_offset" default="0.0"/>
+        </Action>
+        <SubTree ID="storage_1_movement" editable="true">
+            <input_port name="handle_type"/>
+            <input_port name="object_id"/>
+            <input_port name="gripper_open" default="80"/>
+            <input_port name="gripper_close" default="33"/>
+            <inout_port name="storage_1"/>
+        </SubTree>
+        <SubTree ID="storage_2_movement" editable="true">
+            <input_port name="handle_type"/>
+            <input_port name="object_id"/>
+            <input_port name="gripper_open" default="80"/>
+            <input_port name="gripper_close" default="33"/>
+            <inout_port name="storage_2"/>
+        </SubTree>
+        <SubTree ID="storage_3_movement" editable="true">
+            <input_port name="handle_type"/>
+            <input_port name="object_id"/>
+            <input_port name="gripper_open" default="80"/>
+            <input_port name="gripper_close" default="33"/>
+            <inout_port name="storage_3"/>
+        </SubTree>
+        <SubTree ID="storage_movement" editable="true">
+            <input_port name="handle_type"/>
+            <input_port name="store_pose"/>
+            <input_port name="object_id"/>
+            <input_port name="z_drop"/>
+            <input_port name="z_place"/>
+            <inout_port name="storage_number"/>
+        </SubTree>
+    </TreeNodesModel>
+</root>

@@ -1,0 +1,16 @@
+[submodule "sleek_base/ira_laser_tools"]
+	path = sleek_base/ira_laser_tools
+	url = https://github.com/nakai-omer/ira_laser_tools.git
+	branch = humble
+[submodule "sleek_base/xarm_ros2"]
+	path = sleek_base/xarm_ros2
+	url = https://github.com/xArm-Developer/xarm_ros2.git
+	branch = humble
+[submodule "sleek_gazebo/gazebo_ros_pkgs"]
+	path = sleek_gazebo/gazebo_ros_pkgs
+	url = https://github.com/ros-simulation/gazebo_ros_pkgs.git
+	branch = ros2
+[submodule "sleek_navigation/costmap_converter"]
+	path = sleek_navigation/costmap_converter
+	url = https://github.com/rst-tu-dortmund/costmap_converter.git
+	branch = ros2

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  <arg name="spoof_cam" default="1" /> <!-- set to 0 when connected to RealSense D435-->
+  <arg name="skip_tf" default="0" />
+  <node pkg="sleek_vision" exec="service" />
+  <node pkg="sleek_vision" exec="model" args="$(var spoof_cam) $(var skip_tf)" />
+</launch>
