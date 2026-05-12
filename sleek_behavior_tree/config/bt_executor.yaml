@@ -1,0 +1,15 @@
+#default values i just copied from the repo (with minor changes)
+bt_action_server:
+  ros__parameters:
+    action_name: "bt_executor" # Optional (defaults to `bt_action_server`)
+    tick_frequency: 100 # Optional (defaults to 100 Hz)
+    groot2_port: 1668 # Optional (defaults to 1667)
+    ros_plugins_timeout: 1000  # Optional (defaults 1000 ms)
+    #plugins:
+     ## for now static linking, this is (a lot of dirt) temp fix.
+      # - "sleek_behavior_tree/bt_plugins/"
+      # - "behaviortree_cpp/bt_plugins/"
+
+    behavior_trees:
+      - "sleek_behavior_tree/bt_xml"
+      # - "btcpp_ros2_samples/behavior_trees"

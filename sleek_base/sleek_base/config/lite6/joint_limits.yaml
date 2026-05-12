@@ -1,0 +1,52 @@
+# joint_limits.yaml allows the dynamics properties specified in the URDF to be overwritten or augmented as needed
+# Specific joint properties can be changed with the keys [max_position,# min_position, max_velocity, max_acceleration]
+# Joint limits can be turned off with [has_velocity_limits, has_acceleration_limits]
+.global_vars: &velocity 1.5 
+.global_vars: &acceleration 1.0 
+
+joint_limits:
+  joint1:
+    has_velocity_limits: true
+    max_velocity: *velocity
+    has_acceleration_limits: true
+    max_acceleration: *acceleration
+   # max_position: 360.0
+   # min_position: -360.0
+  joint2:
+    has_velocity_limits: true
+    max_velocity: *velocity
+    has_acceleration_limits: true
+    max_acceleration: *acceleration
+   # max_position: 150.0
+   # min_position: -150.0
+  joint3:
+    has_velocity_limits: true
+    max_velocity: *velocity
+    has_acceleration_limits: true
+    max_acceleration: *acceleration
+   # max_position: 300.0
+   # min_position: -3.5
+  joint4:
+    has_velocity_limits: true
+    max_velocity: *velocity
+    has_acceleration_limits: true
+    max_acceleration: *acceleration
+   # max_position: 360.0
+   # min_position: -360.0
+
+  joint5:
+    has_velocity_limits: true
+    max_velocity: *velocity
+    has_acceleration_limits: true
+    max_acceleration: *acceleration
+   # max_position: 124.0
+   # min_position: -124.0
+
+  joint6:
+    has_velocity_limits: true
+    max_velocity: *velocity
+    has_acceleration_limits: true
+    max_acceleration: *acceleration
+   # max_position: 360.0
+   # min_position: -360.0
+

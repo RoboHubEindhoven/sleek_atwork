@@ -1,0 +1,35 @@
+# Default debug configuration for task planner testing
+# Object names will be automatically converted to IDs when sending to behavior tree
+
+challenge:
+  type: "DEBUG_TEST"
+  prep_time: 180
+  exec_time: 600
+
+# List of tables to execute in sequence
+# Table type is automatically determined from the table name prefix
+tables:
+  - name: "WS01"
+    pick_objects: ["F20_20_B", "F20_20_G", "S40_40_B"]  # Object names to pick
+    place_objects:              # Objects to place with drop locations
+      - name: "S40_40_G"
+        drop_location: "WS01"   # Place on table surface
+      - name: "M20_100"
+        drop_location: "CONTAINER_RED"  # Place in red container
+    behavior_tree: "OnlyManipulation"
+
+  - name: "PP01"
+    pick_objects: []
+    place_objects:
+      - name: "F20_20_B"
+        drop_location: "M20_100_F"  # Place in cavity
+      - name: "F20_20_G"
+        drop_location: "S40_40_H"   # Place in another cavity
+    behavior_tree: "OnlyManipulation"
+
+  - name: "SH01"
+    pick_objects: ["M20", "Drill"]
+    place_objects:
+      - name: "S40_40_B"
+        drop_location: "SH01"      # Place on shelf
+    behavior_tree: "OnlyManipulation"
